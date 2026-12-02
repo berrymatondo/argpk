@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>ARGPK 360 – Motion design 30 s</title>
+<style>
+  :root {
+    --g900: #04210f; --g800: #062e16; --g700: #0a3d1c; --g600: #0f6b2f; --g500: #15803d;
+    --gold: #f2c14e; --gold2: #ffd978; --ink: #0f1a14;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--g900); }
+  body { font-family: 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif; color: #fff; -webkit-font-smoothing: antialiased; }
+  #stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; }
+
+  /* ---------- Fond ---------- */
+  #bg { position: absolute; inset: 0; background: radial-gradient(1200px 800px at 20% 10%, #0f5a2a 0%, transparent 60%), radial-gradient(1000px 900px at 90% 100%, #0b4a22 0%, transparent 60%), linear-gradient(135deg, var(--g900), var(--g800) 50%, var(--g700)); }
+  #grid { position: absolute; inset: -200px; background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px); background-size: 80px 80px; }
+  .blob { position: absolute; border-radius: 50%; filter: blur(80px); opacity: .55; }
+  #blob1 { width: 700px; height: 700px; background: #1c8a45; }
+  #blob2 { width: 600px; height: 600px; background: #b8860b; opacity: .18; }
+  .dot { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: var(--gold); opacity: .35; }
+
+  .layer { position: absolute; inset: 0; visibility: hidden; }
+
+  /* ---------- Typo ---------- */
+  .kicker { font-size: 22px; font-weight: 700; letter-spacing: .28em; text-transform: uppercase; color: var(--gold); }
+  .h { font-size: 66px; font-weight: 800; line-height: 1.05; letter-spacing: -.01em; }
+  .body { font-size: 26px; line-height: 1.45; color: rgba(255,255,255,.78); }
+  .caption { position: absolute; width: 560px; }
+  .caption .h { margin: 18px 0 22px; }
+  .bar { height: 5px; width: 90px; background: var(--gold); border-radius: 3px; margin-bottom: 26px; }
+
+  /* ---------- Fenêtre navigateur ---------- */
+  .frame { position: absolute; border-radius: 18px; overflow: hidden; background: #fff; box-shadow: 0 40px 120px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.08); }
+  .chrome { height: 44px; background: #eef2ef; display: flex; align-items: center; gap: 9px; padding: 0 18px; border-bottom: 1px solid #dfe5e1; }
+  .chrome i { width: 13px; height: 13px; border-radius: 50%; display: block; }
+  .chrome i:nth-child(1) { background: #ff5f57; } .chrome i:nth-child(2) { background: #febc2e; } .chrome i:nth-child(3) { background: #28c840; }
+  .url { margin-left: 16px; height: 26px; flex: 1; max-width: 520px; border-radius: 13px; background: #fff; color: #5a6a62; font-size: 14px; display: flex; align-items: center; padding: 0 14px; gap: 8px; }
+  .url b { color: #15803d; }
+  .view { position: relative; overflow: hidden; }
+  .view .inner { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  .view img { display: block; }
+
+  /* ---------- Scène 1 ---------- */
+  #logoTile { position: absolute; left: 50%; top: 190px; width: 230px; height: 190px; margin-left: -115px; background: #fff; border-radius: 34px; box-shadow: 0 30px 80px rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; }
+  #logoTile img { width: 190px; }
+  #title { position: absolute; top: 420px; width: 100%; text-align: center; font-size: 168px; font-weight: 900; letter-spacing: -.02em; white-space: nowrap; }
+  #title span { display: inline-block; }
+  #title .num { color: var(--gold); }
+  #sub { position: absolute; top: 640px; width: 100%; text-align: center; font-size: 40px; font-weight: 400; color: rgba(255,255,255,.85); }
+  #goldline { position: absolute; top: 720px; left: 50%; height: 4px; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+  #place { position: absolute; top: 760px; width: 100%; text-align: center; font-size: 24px; letter-spacing: .3em; text-transform: uppercase; color: var(--gold2); }
+
+  /* ---------- Scène 2 ---------- */
+  .word { position: absolute; left: 230px; display: flex; align-items: baseline; gap: 40px; white-space: nowrap; }
+  .word .n { font-size: 30px; font-weight: 700; color: var(--gold); width: 60px; }
+  .word .w { font-size: 128px; font-weight: 900; letter-spacing: -.02em; }
+  .word .d { font-size: 30px; color: rgba(255,255,255,.7); }
+  .word.alt .w { color: var(--gold); }
+
+  /* ---------- Puces flottantes ---------- */
+  .chip { position: absolute; background: #fff; color: var(--ink); border-radius: 18px; padding: 18px 26px; box-shadow: 0 24px 60px rgba(0,0,0,.4); display: flex; align-items: center; gap: 18px; }
+  .chip .ic { width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 800; }
+  .chip .v { font-size: 34px; font-weight: 800; line-height: 1; }
+  .chip .l { font-size: 18px; color: #5a6a62; margin-top: 6px; }
+
+  .ring { position: absolute; border-radius: 50%; border: 4px solid; transform: translate(-50%, -50%); }
+  .hl { position: absolute; border: 5px solid var(--gold); border-radius: 18px; box-shadow: 0 0 0 9999px rgba(4,33,15,0); }
+
+  .legend { position: absolute; display: flex; gap: 14px; }
+  .pill { display: flex; align-items: center; gap: 10px; padding: 12px 20px; border-radius: 999px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18); font-size: 22px; font-weight: 600; }
+  .pill i { width: 14px; height: 14px; border-radius: 50%; display: block; }
+
+  /* ---------- Scène 6 ---------- */
+  #fan6 { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; perspective: 2200px; }
+  .mini { position: absolute; left: 50%; top: 360px; width: 760px; margin-left: -380px; }
+  .mini .tag { position: absolute; left: 0; right: 0; bottom: -64px; text-align: center; font-size: 26px; font-weight: 700; color: #fff; }
+
+  /* ---------- Scène 7 ---------- */
+  .page { position: absolute; left: 50%; top: 330px; width: 380px; margin-left: -190px; border-radius: 10px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.5); background: #fff; transform-origin: 50% 100%; }
+  .page img { width: 100%; display: block; }
+  .fmt { position: absolute; padding: 14px 28px; border-radius: 999px; font-size: 30px; font-weight: 800; color: #fff; box-shadow: 0 20px 50px rgba(0,0,0,.4); }
+
+  .center { position: absolute; width: 100%; text-align: center; }
+
+  /* ---------- Outro ---------- */
+  #oLogo { position: absolute; left: 50%; top: 220px; width: 200px; height: 166px; margin-left: -100px; background: #fff; border-radius: 30px; display: flex; align-items: center; justify-content: center; box-shadow: 0 30px 80px rgba(0,0,0,.45); }
+  #oLogo img { width: 165px; }
+
+  #progress { position: absolute; left: 0; bottom: 0; height: 6px; background: linear-gradient(90deg, var(--gold), var(--gold2)); }
+  #brand { position: absolute; left: 60px; top: 48px; display: flex; align-items: center; gap: 14px; font-size: 22px; font-weight: 700; letter-spacing: .08em; }
+  #brand .t { width: 44px; height: 36px; background: #fff; border-radius: 9px; display: flex; align-items: center; justify-content: center; }
+  #brand img { width: 36px; }
+  #brand span { color: var(--gold); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bg"></div>
+  <div id="grid"></div>
+  <div class="blob" id="blob1"></div>
+  <div class="blob" id="blob2"></div>
+  <div id="dots"></div>
+
+  <!-- 1. Ouverture -->
+  <div class="layer" id="s1">
+    <div id="logoTile"><img src="logo.png" alt=""></div>
+    <div id="title"></div>
+    <div id="sub">Smart Urban Advertising &amp; Revenue Management System</div>
+    <div id="goldline"></div>
+    <div id="place">Kinshasa · République démocratique du Congo</div>
+  </div>
+
+  <!-- 2. Signature -->
+  <div class="layer" id="s2"></div>
+
+  <!-- 3. Profils -->
+  <div class="layer" id="s3">
+    <div class="caption" id="c3" style="left:110px; top:300px">
+      <div class="bar"></div>
+      <div class="kicker">01 — Profils</div>
+      <div class="h">Une interface par métier</div>
+      <div class="body">Direction, instructeurs, inspecteurs, financiers : chacun retrouve ses modules, ses indicateurs et ses actions.</div>
+    </div>
+    <div class="frame" id="f3" style="left:690px; top:150px; width:1130px">
+      <div class="chrome"><i></i><i></i><i></i><div class="url">🔒 <b>argpk360</b>/profil</div></div>
+      <div class="view" style="height:706px"><div class="inner"><img src="shots/profil.png" width="1130"></div>
+        <div class="hl" id="hl3"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Tableau de bord -->
+  <div class="layer" id="s4">
+    <div class="frame" id="f4" style="left:100px; top:150px; width:1130px">
+      <div class="chrome"><i></i><i></i><i></i><div class="url">🔒 <b>argpk360</b>/tableau-de-bord</div></div>
+      <div class="view" style="height:706px"><div class="inner" id="in4"><img src="shots/dashboard.png" width="1130"></div></div>
+    </div>
+    <div class="caption" id="c4" style="left:1290px; top:250px">
+      <div class="bar"></div>
+      <div class="kicker">02 — Pilotage</div>
+      <div class="h">Le pilotage en temps réel</div>
+      <div class="body">Recettes, dossiers, supports et infractions, calculés directement depuis la base.</div>
+    </div>
+    <div class="chip" id="k1" style="left:1290px; top:700px"><div class="ic" style="background:#dcfce7;color:#15803d">FC</div><div><div class="v">6,3 M FC</div><div class="l">Recettes encaissées</div></div></div>
+    <div class="chip" id="k2" style="left:1290px; top:830px"><div class="ic" style="background:#dbeafe;color:#2563eb">▤</div><div><div class="v">6 dossiers</div><div class="l">dont 3 en traitement</div></div></div>
+  </div>
+
+  <!-- 5. Cadastre -->
+  <div class="layer" id="s5">
+    <div class="caption" id="c5" style="left:110px; top:280px">
+      <div class="bar"></div>
+      <div class="kicker">03 — Cadastre</div>
+      <div class="h">Chaque support géolocalisé</div>
+      <div class="body">Une carte de Kinshasa où chaque support affiche son statut d’un coup d’œil.</div>
+    </div>
+    <div class="legend" id="lg5" style="left:110px; top:760px">
+      <div class="pill"><i style="background:#22c55e"></i>Actif</div>
+      <div class="pill"><i style="background:#f59e0b"></i>Expiré</div>
+      <div class="pill"><i style="background:#ef4444"></i>Illégal</div>
+    </div>
+    <div class="frame" id="f5" style="left:690px; top:150px; width:1130px">
+      <div class="chrome"><i></i><i></i><i></i><div class="url">🔒 <b>argpk360</b>/cadastre</div></div>
+      <div class="view" style="height:706px"><div class="inner" id="in5"><img src="shots/cadastre.png" width="1130"><div id="rings5"></div></div></div>
+    </div>
+  </div>
+
+  <!-- 6. Opérations -->
+  <div class="layer" id="s6">
+    <div class="center" id="c6" style="top:110px">
+      <div class="kicker">04 — Opérations</div>
+      <div class="h" style="margin-top:16px">Dossiers, paiements, inspections : un seul flux</div>
+    </div>
+    <div id="fan6">
+      <div class="mini" id="m1"><div class="frame" style="position:relative;width:760px"><div class="chrome" style="height:30px"><i></i><i></i><i></i></div><div class="view" style="height:475px"><img src="shots/dossiers.png" width="760"></div></div><div class="tag">Dossiers et autorisations</div></div>
+      <div class="mini" id="m2"><div class="frame" style="position:relative;width:760px"><div class="chrome" style="height:30px"><i></i><i></i><i></i></div><div class="view" style="height:475px"><img src="shots/inspecteur.png" width="760"></div></div><div class="tag">Inspections terrain</div></div>
+      <div class="mini" id="m3"><div class="frame" style="position:relative;width:760px"><div class="chrome" style="height:30px"><i></i><i></i><i></i></div><div class="view" style="height:475px"><img src="shots/paiements.png" width="760"></div></div><div class="tag">Paiements et redevances</div></div>
+    </div>
+  </div>
+
+  <!-- 7. Rapports -->
+  <div class="layer" id="s7">
+    <div class="center" id="c7" style="top:90px">
+      <div class="kicker">05 — Rapports</div>
+      <div class="h" style="margin-top:16px">Rapports PDF &amp; Excel en un clic</div>
+      <div class="body" style="margin-top:12px">Indicateurs, graphiques et QR codes de vérification</div>
+    </div>
+    <div class="page" id="p1"><img src="pdf/dossiers.png"></div>
+    <div class="page" id="p2"><img src="pdf/statistiques.png"></div>
+    <div class="page" id="p3"><img src="pdf/recu.png"></div>
+    <div class="page" id="p4"><img src="pdf/fiche.png"></div>
+    <div class="fmt" id="fp" style="background:#dc2626">PDF</div>
+    <div class="fmt" id="fx" style="background:#15803d">Excel</div>
+  </div>
+
+  <!-- 8. Clôture -->
+  <div class="layer" id="s8">
+    <div id="oLogo"><img src="logo.png" alt=""></div>
+    <div class="center" id="o1" style="top:430px; font-size:140px; font-weight:900; letter-spacing:-.02em">ARGPK <span style="color:var(--gold)">360</span></div>
+    <div class="center" id="o2" style="top:620px; font-size:32px; font-weight:700; letter-spacing:.32em; color:var(--gold)">RECENSER · RÉGULER · CONTRÔLER · MOBILISER</div>
+    <div class="center" id="o3" style="top:700px; font-size:28px; color:rgba(255,255,255,.75)">Autorité de Régulation de la Publicité de Kinshasa</div>
+  </div>
+
+  <div id="brand"><div class="t"><img src="logo.png"></div>ARGPK <span>360</span></div>
+  <div id="progress"></div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id)
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x))
+const p = (t, s, d) => clamp((t - s) / d)
+const eo = (x) => 1 - Math.pow(1 - x, 3)
+const eio = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2)
+const back = (x) => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2) }
+const lerp = (a, b, x) => a + (b - a) * x
+const css = (el, o) => Object.assign(el.style, o)
+
+/** Visibilité d'une scène avec fondu d'entrée et de sortie. */
+function scene(el, t, s, e, fin = 0.5, fout = 0.5) {
+  const on = t >= s && t <= e
+  el.style.visibility = on ? 'visible' : 'hidden'
+  el.style.opacity = on ? Math.min(p(t, s, fin), 1 - p(t, e - fout, fout)) : 0
+  return on
+}
+/** Entrée glissée d'un élément. */
+function rise(el, t, s, d = 0.7, dy = 40) {
+  const x = eo(p(t, s, d))
+  css(el, { opacity: x, transform: `translateY(${lerp(dy, 0, x)}px)` })
+}
+
+/* ---------- Construction ---------- */
+const TITLE = 'ARGPK 360'
+$('title').innerHTML = [...TITLE].map((c, i) => `<span class="${i >= 6 ? 'num' : ''}">${c === ' ' ? '&nbsp;' : c}</span>`).join('')
+
+const WORDS = [
+  ['Recenser.', 'Inventaire géolocalisé des supports'],
+  ['Réguler.', 'Autorisations et conformité'],
+  ['Contrôler.', 'Inspections et infractions'],
+  ['Mobiliser.', 'Recettes et recouvrement']
+]
+$('s2').innerHTML = WORDS.map(([w, d], i) =>
+  `<div class="word ${i % 2 ? 'alt' : ''}" id="w${i}" style="top:${170 + i * 190}px"><span class="n">0${i + 1}</span><span class="w">${w}</span><span class="d">${d}</span></div>`).join('')
+
+// Points décoratifs déterministes
+const rnd = (() => { let s = 7; return () => (s = (s * 16807) % 2147483647) / 2147483647 })()
+const DOTS = Array.from({ length: 34 }, () => ({ x: rnd() * 1920, y: rnd() * 1080, v: 8 + rnd() * 22, a: rnd() * 6.28, s: 2 + rnd() * 4 }))
+$('dots').innerHTML = DOTS.map((_, i) => `<div class="dot" id="d${i}"></div>`).join('')
+
+// Marqueurs du cadastre (coordonnées de la capture, base 2000 px de large)
+const K = 1130 / 2000
+const MARKERS = [[1060, 763, '#22c55e'], [877, 816, '#22c55e'], [1047, 937, '#ef4444'], [747, 1018, '#22c55e'], [1152, 1099, '#f59e0b']]
+$('rings5').innerHTML = MARKERS.map(([x, y, c], i) =>
+  `<div class="ring" id="r${i}" style="left:${x * K}px; top:${y * K}px; border-color:${c}"></div>`).join('')
+
+/* ---------- Rendu à l'instant t (secondes) ---------- */
+function render(t) {
+  // Fond vivant
+  css($('grid'), { transform: `translate(${(t * 12) % 80}px, ${(t * 6) % 80}px)` })
+  css($('blob1'), { left: `${lerp(-200, 900, (Math.sin(t / 5) + 1) / 2)}px`, top: `${lerp(-250, 300, (Math.cos(t / 6) + 1) / 2)}px` })
+  css($('blob2'), { left: `${lerp(1300, 600, (Math.sin(t / 4 + 1) + 1) / 2)}px`, top: `${lerp(500, 100, (Math.cos(t / 5 + 2) + 1) / 2)}px` })
+  DOTS.forEach((d, i) => css($('d' + i), {
+    left: `${(d.x + Math.cos(d.a) * d.v * t + 1920) % 1920}px`,
+    top: `${(d.y - d.v * t * 0.8 + 1080 * 10) % 1080}px`,
+    width: `${d.s}px`, height: `${d.s}px`
+  }))
+  css($('progress'), { width: `${(t / 30) * 1920}px` })
+  const brandOn = t > 4.2 && t < 26.6
+  css($('brand'), { opacity: brandOn ? Math.min(p(t, 4.2, 0.5), 1 - p(t, 26.1, 0.5)) : 0 })
+
+  /* 1. Ouverture : 0 → 4.2 */
+  if (scene($('s1'), t, 0, 4.2, 0.01, 0.6)) {
+    const l = back(p(t, 0.2, 0.9))
+    css($('logoTile'), { opacity: p(t, 0.2, 0.4), transform: `scale(${lerp(0.4, 1, l)}) rotate(${lerp(-8, 0, eo(p(t, 0.2, 0.9)))}deg)` })
+    ;[...$('title').children].forEach((el, i) => {
+      const x = eo(p(t, 0.75 + i * 0.06, 0.6))
+      css(el, { opacity: x, transform: `translateY(${lerp(80, 0, x)}px)` })
+    })
+    rise($('sub'), t, 1.6, 0.7, 30)
+    const g = eio(p(t, 2.0, 0.8))
+    css($('goldline'), { width: `${g * 700}px`, marginLeft: `${-g * 350}px` })
+    rise($('place'), t, 2.4, 0.7, 20)
+    css($('s1'), { transform: `scale(${lerp(1, 1.12, eio(p(t, 3.5, 0.7)))})` })
+  }
+
+  /* 2. Signature : 4.0 → 7.9 */
+  if (scene($('s2'), t, 4.0, 7.9, 0.3, 0.5)) {
+    WORDS.forEach((_, i) => {
+      const x = eo(p(t, 4.25 + i * 0.55, 0.6))
+      const el = $('w' + i)
+      css(el, { opacity: x, transform: `translateX(${lerp(-140, 0, x)}px)` })
+      css(el.querySelector('.d'), { opacity: eo(p(t, 4.6 + i * 0.55, 0.6)) })
+    })
+    css($('s2'), { transform: `translateX(${lerp(0, -60, p(t, 4, 3.9))}px)` })
+  }
+
+  /* 3. Profils : 7.7 → 11.9 */
+  if (scene($('s3'), t, 7.7, 11.9)) {
+    rise($('c3'), t, 7.9, 0.8, 40)
+    const f = eo(p(t, 7.8, 1.1))
+    css($('f3'), { opacity: f, transform: `perspective(2000px) translateY(${lerp(140, 0, f)}px) rotateX(${lerp(16, 0, f)}deg) rotateY(${lerp(-10, -3, f)}deg) scale(${lerp(0.92, 1, f) + 0.02 * p(t, 9, 3)})` })
+    // Mise en évidence de la carte « Inspecteur terrain »
+    const h = p(t, 9.6, 0.5)
+    const pulse = t > 9.6 ? 0.5 + 0.5 * Math.sin((t - 9.6) * 6) : 0
+    css($('hl3'), { left: `${305 * K}px`, top: `${746 * K}px`, width: `${456 * K}px`, height: `${270 * K}px`, opacity: h, boxShadow: `0 0 ${20 + pulse * 30}px rgba(242,193,78,${0.5 + pulse * 0.4})` })
+  }
+
+  /* 4. Tableau de bord : 11.7 → 15.9 */
+  if (scene($('s4'), t, 11.7, 15.9)) {
+    rise($('c4'), t, 12.0, 0.8, 40)
+    const f = eo(p(t, 11.8, 1.0))
+    css($('f4'), { opacity: f, transform: `perspective(2000px) translateX(${lerp(-120, 0, f)}px) rotateY(${lerp(12, 3, f)}deg)` })
+    // Zoom lent vers les indicateurs
+    const z = eio(p(t, 12.6, 3.1))
+    // centre visé : rangée d'indicateurs (≈ 1160, 675 dans la capture) ramenée au centre de la vue
+    const s4 = lerp(1, 1.42, z)
+    css($('in4'), { transform: `translate(${lerp(0, 565 - 1160 * K * s4, z)}px, ${lerp(0, 353 - 675 * K * s4, z)}px) scale(${s4})` })
+    ;['k1', 'k2'].forEach((id, i) => {
+      const x = back(p(t, 13.3 + i * 0.35, 0.6))
+      css($(id), { opacity: p(t, 13.3 + i * 0.35, 0.3), transform: `translateY(${lerp(40, 0, clamp(x, 0, 1.2))}px) scale(${lerp(0.8, 1, clamp(x, 0, 1.1))})` })
+    })
+  }
+
+  /* 5. Cadastre : 15.8 → 20.0 */
+  if (scene($('s5'), t, 15.8, 20.0)) {
+    rise($('c5'), t, 16.0, 0.8, 40)
+    rise($('lg5'), t, 17.0, 0.7, 20)
+    const f = eo(p(t, 15.9, 1.0))
+    css($('f5'), { opacity: f, transform: `perspective(2000px) translateX(${lerp(120, 0, f)}px) rotateY(${lerp(-12, -3, f)}deg)` })
+    // Zoom sur la carte
+    const z = eio(p(t, 16.6, 3.2))
+    const cx = 950 * K, cy = 920 * K
+    const sc = lerp(1, 1.75, z)
+    css($('in5'), { transform: `translate(${lerp(0, 565 - cx * sc, z)}px, ${lerp(0, 353 - cy * sc, z)}px) scale(${sc})` })
+    MARKERS.forEach((_, i) => {
+      const s0 = 17.2 + i * 0.22
+      const ph = t > s0 ? ((t - s0) % 1.3) / 1.3 : 0
+      css($('r' + i), { width: `${10 + ph * 46}px`, height: `${10 + ph * 46}px`, opacity: t > s0 ? 1 - ph : 0, borderWidth: `${3 - ph * 2}px` })
+    })
+  }
+
+  /* 6. Opérations : 19.9 → 23.9 */
+  if (scene($('s6'), t, 19.9, 23.9)) {
+    rise($('c6'), t, 20.0, 0.8, 30)
+    const pos = [[-560, 40, 24], [0, -10, 0], [560, 40, -24]]
+    ;['m1', 'm2', 'm3'].forEach((id, i) => {
+      const x = eo(p(t, 20.2 + i * 0.25, 1.0))
+      const drift = Math.sin((t - 20) * 0.9 + i) * 8
+      const [dx, dy, ry] = pos[i]
+      const z = i === 1 ? 120 : -80
+      css($(id), {
+        opacity: x,
+        zIndex: i === 1 ? 3 : 1,
+        transform: `translate3d(${lerp(0, dx, x)}px, ${lerp(500, dy, x) + drift}px, ${z}px) rotateY(${lerp(0, ry, x)}deg) scale(${i === 1 ? 0.94 : 0.84})`
+      })
+    })
+  }
+
+  /* 7. Rapports : 23.8 → 27.1 */
+  if (scene($('s7'), t, 23.8, 27.1)) {
+    rise($('c7'), t, 23.9, 0.7, 30)
+    const fan = [[-560, 70, -12], [-190, 20, -4], [190, 20, 4], [560, 70, 12]]
+    ;['p1', 'p2', 'p3', 'p4'].forEach((id, i) => {
+      const a = eo(p(t, 24.0 + i * 0.12, 0.6))
+      const b = eio(p(t, 24.7, 0.9))
+      const [dx, dy, r] = fan[i]
+      css($(id), { opacity: a, zIndex: i === 1 || i === 2 ? 3 : 2, transform: `translate(${lerp(0, dx, b)}px, ${lerp(600, 0, a) + lerp(0, dy, b)}px) rotate(${lerp(0, r, b)}deg) scale(${lerp(0.9, 1, b)})` })
+    })
+    const fp = back(p(t, 25.6, 0.6)), fx = back(p(t, 25.85, 0.6))
+    css($('fp'), { left: '520px', top: '300px', opacity: p(t, 25.6, 0.2), transform: `scale(${clamp(fp, 0, 1.2)}) rotate(-8deg)` })
+    css($('fx'), { left: '1290px', top: '300px', opacity: p(t, 25.85, 0.2), transform: `scale(${clamp(fx, 0, 1.2)}) rotate(6deg)` })
+  }
+
+  /* 8. Clôture : 26.9 → 30 */
+  if (scene($('s8'), t, 26.9, 30.05, 0.5, 0.01)) {
+    const l = back(p(t, 27.0, 0.8))
+    css($('oLogo'), { opacity: p(t, 27.0, 0.3), transform: `scale(${lerp(0.5, 1, l)})` })
+    rise($('o1'), t, 27.35, 0.7, 50)
+    rise($('o2'), t, 27.8, 0.7, 20)
+    rise($('o3'), t, 28.15, 0.7, 20)
+  }
+}
+
+window.__ready = Promise.all([...document.images].map((img) => (img.complete ? 0 : new Promise((r) => { img.onload = img.onerror = r }))))
+  .then(() => document.fonts.ready)
+  .then(() => { render(0); return true })
+
+// Aperçu dans un navigateur : lecture en boucle
+if (!location.hash.includes('render')) {
+  const t0 = performance.now()
+  const loop = (now) => { render(((now - t0) / 1000) % 30); requestAnimationFrame(loop) }
+  window.__ready.then(() => requestAnimationFrame(loop))
+}
+</script>
+</body>
+</html>

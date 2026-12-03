@@ -60,6 +60,10 @@ export function DossierDetailDialog({
         </DialogHeader>
 
         <div className="space-y-6">
+          <div className="rounded-lg border bg-muted/30 p-4">
+            <DossierQr id={dossier.id} numero={dossier.numero} />
+          </div>
+
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1">
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -157,12 +161,6 @@ export function DossierDetailDialog({
               </div>
             </>
           )}
-
-          <Separator />
-          <div className="space-y-2">
-            <div className="text-sm text-muted-foreground">QR code du dossier</div>
-            <DossierQr id={dossier.id} numero={dossier.numero} />
-          </div>
 
           {canProcess && can('dossiers.decider') && (
             <>

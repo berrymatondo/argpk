@@ -10,6 +10,7 @@ import {
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
+import { DossierQr } from '@/components/dossier-qr'
 import { FileText, MapPin, Calendar, User, Building, Ruler, Banknote, Download } from 'lucide-react'
 import type { Dossier, DossierStatus, PublicityType } from '@/lib/types'
 
@@ -156,6 +157,12 @@ export function DossierDetailDialog({
               </div>
             </>
           )}
+
+          <Separator />
+          <div className="space-y-2">
+            <div className="text-sm text-muted-foreground">QR code du dossier</div>
+            <DossierQr id={dossier.id} numero={dossier.numero} />
+          </div>
 
           {canProcess && can('dossiers.decider') && (
             <>

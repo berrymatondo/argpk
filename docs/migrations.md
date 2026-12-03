@@ -35,6 +35,15 @@ npm run db:seed      # facultatif : données de démonstration
 
 `npm run db:push` reste disponible pour un prototype local jetable, mais ne doit plus être utilisé sur la base partagée.
 
+## Remplir le journal pour une démonstration (facultatif)
+
+```bash
+npm run db:seed-audit              # reconstitue un historique à partir des données existantes
+npm run db:seed-audit -- --clean   # retire uniquement ces entrées de démonstration
+```
+
+Les entrées créées portent `"_demo": true` (colonne `apres`) et un motif `[démo]` dans `historique_statuts`.
+
 ## Si la migration 0001 n'est pas encore appliquée
 
 L'application continue de fonctionner : les opérations sont enregistrées normalement, seul le journal d'audit est ignoré (une erreur est écrite dans les logs serveur), et la page « Journal d'audit » affiche un message explicatif.

@@ -109,8 +109,19 @@ export function can(profile: ProfileId | null | undefined, permission: Permissio
   return !!profile && PROFILES[profile].permissions.includes(permission)
 }
 
-/** Une page est accessible si son préfixe figure dans les routes du profil. */
+/**
+ * Pages publiques, consultables sans profil (ex. fiche ouverte en scannant le QR code d'un dossier).
+ * Leur contenu s'adapte lui-même au profil éventuellement choisi.
+ */
+const PUBLIC_PREFIXES = ['/d/']
+
+export function isPublicPath(pathname: string) {
+  return PUBLIC_PREFIXES.some((p) => pathname.startsWith(p))
+}
+
+/** Une page est accessible si elle est publique ou si son préfixe figure dans les routes du profil. */
 export function canAccess(profile: ProfileId | null | undefined, pathname: string) {
+  if (isPublicPath(pathname)) return true
   if (!profile) return false
   const routes = PROFILES[profile].routes
   if (pathname === '/') return routes.includes('/')

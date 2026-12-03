@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server'
-import { PROFILE_COOKIE, canAccess, isProfileId } from '@/lib/profiles'
+import { PROFILE_COOKIE, canAccess, isProfileId, isPublicPath } from '@/lib/profiles'
 
 /**
  * Redirections selon le profil choisi (mode sans authentification) :
@@ -9,7 +9,7 @@ import { PROFILE_COOKIE, canAccess, isProfileId } from '@/lib/profiles'
  */
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
-  if (pathname === '/profil') return NextResponse.next()
+  if (pathname === '/profil' || isPublicPath(pathname)) return NextResponse.next()
 
   const value = request.cookies.get(PROFILE_COOKIE)?.value
   if (!isProfileId(value)) {

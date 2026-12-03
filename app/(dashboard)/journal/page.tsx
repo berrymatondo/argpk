@@ -1,10 +1,12 @@
-import { DatabaseZap, History } from 'lucide-react'
+import { DatabaseZap, History, Info } from 'lucide-react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { getAuditLog, type AuditRow } from '@/lib/audit'
+import { getAuditExemples } from '@/lib/audit-exemples'
 import { formatDateTimeKinshasa } from '@/lib/datetime'
 import { PROFILES, isProfileId } from '@/lib/profiles'
+import { DOSSIER_STATUS, INFRACTION_STATUS, PAIEMENT_STATUS, PANNEAU_STATUS, type StatusDef } from '@/lib/reports/theme'
 
 export const dynamic = 'force-dynamic'
 
@@ -22,12 +24,86 @@ const ENTITES: Record<AuditRow['entite'], string> = {
   infraction: 'Infraction'
 }
 
-/** Résumé lisible du changement de statut, s'il y en a un. */
-function statutChange(row: AuditRow) {
-  const avant = (row.avant as { status?: string } | null)?.status
-  const apres = (row.apres as { status?: string } | null)?.status
-  if (avant && apres && avant !== apres) return `${avant} → ${apres}`
+const STATUTS: Record<AuditRow['entite'], Record<string, StatusDef>> = {
+  dossier: DOSSIER_STATUS,
+  panneau: PANNEAU_STATUS,
+  paiement: PAIEMENT_STATUS,
+  infraction: INFRACTION_STATUS
+}
+
+/** Résumé lisible de l'opération : changement de statut, statut initial ou champs modifiés. */
+function detail(row: AuditRow) {
+  const avant = (row.avant ?? null) as Record<string, unknown> | null
+  const apres = (row.apres ?? null) as Record<string, unknown> | null
+  const lib = (s: unknown) => (typeof s === 'string' ? STATUTS[row.entite][s]?.label ?? s : '')
+  if (avant?.status && apres?.status && avant.status !== apres.status) return `${lib(avant.status)} → ${lib(apres.status)}`
+  if (row.action === 'creation' && apres?.status) return `Statut initial : ${lib(apres.status)}`
+  if (row.action === 'suppression') return avant?.status ? `Supprimé (statut : ${lib(avant.status)})` : 'Élément supprimé'
+  if (row.action === 'modification' && avant && apres) {
+    const champs = Object.keys(avant).filter((k) => !k.startsWith('_') && JSON.stringify(avant[k]) !== JSON.stringify(apres[k]))
+    if (champs.length) return champs.map((k) => `${k} : ${String(avant[k] ?? '—')} → ${String(apres[k] ?? '—')}`).join(', ')
+  }
   return null
+}
+
+function AuditTable({ rows, exemple = false }: { rows: AuditRow[]; exemple?: boolean }) {
+  return (
+    <div className="overflow-x-auto">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Date</TableHead>
+            <TableHead>Profil</TableHead>
+            <TableHead>Opération</TableHead>
+            <TableHead>Élément</TableHead>
+            <TableHead>Détail</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody className={exemple ? 'opacity-80' : undefined}>
+          {rows.map((r) => {
+            const a = ACTIONS[r.action]
+            const change = detail(r)
+            return (
+              <TableRow key={r.id}>
+                <TableCell className="whitespace-nowrap text-sm">{formatDateTimeKinshasa(r.createdAt)}</TableCell>
+                <TableCell className="text-sm">{isProfileId(r.profil) ? PROFILES[r.profil].label : r.profil}</TableCell>
+                <TableCell>
+                  <Badge variant="secondary" className={a.className}>{a.label}</Badge>
+                </TableCell>
+                <TableCell className="text-sm">
+                  <span className="text-muted-foreground">{ENTITES[r.entite]} · </span>
+                  <span className="font-medium">{r.libelle}</span>
+                </TableCell>
+                <TableCell className="text-sm text-muted-foreground">{change ?? '—'}</TableCell>
+              </TableRow>
+            )
+          })}
+        </TableBody>
+      </Table>
+    </div>
+  )
+}
+
+/** Exemples affichés tant que le journal réel est indisponible ou vide (jamais enregistrés en base). */
+function ExemplesCard() {
+  return (
+    <Card className="border-dashed">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          Exemples de traçabilité
+          <Badge variant="outline" className="font-normal">Aperçu</Badge>
+        </CardTitle>
+        <CardDescription className="flex items-start gap-1.5">
+          <Info className="h-4 w-4 mt-0.5 shrink-0" />
+          Données d’illustration montrant ce que le journal enregistre : elles ne correspondent à aucune opération réelle
+          et disparaîtront dès que de vraies opérations seront journalisées.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <AuditTable rows={getAuditExemples()} exemple />
+      </CardContent>
+    </Card>
+  )
 }
 
 export default async function JournalPage() {
@@ -46,69 +122,32 @@ export default async function JournalPage() {
       </div>
 
       {rows === null ? (
-        <Card className="border-amber-300 bg-amber-50 dark:bg-amber-950/30">
-          <CardContent className="flex items-start gap-3 p-6">
-            <DatabaseZap className="h-6 w-6 shrink-0 text-amber-600" />
-            <div>
-              <p className="font-medium">Journal indisponible</p>
-              <p className="text-sm text-muted-foreground mt-1">
-                La table du journal n’existe pas encore dans la base. Appliquez la migration
-                <code className="mx-1 rounded bg-muted px-1.5 py-0.5 text-xs">drizzle/0001_journal_audit.sql</code>
-                (voir <code className="rounded bg-muted px-1.5 py-0.5 text-xs">docs/migrations.md</code>).
-              </p>
-            </div>
-          </CardContent>
-        </Card>
+        <>
+          <Card className="border-amber-300 bg-amber-50 dark:bg-amber-950/30">
+            <CardContent className="flex items-start gap-3 p-6">
+              <DatabaseZap className="h-6 w-6 shrink-0 text-amber-600" />
+              <div>
+                <p className="font-medium">Journal indisponible</p>
+                <p className="text-sm text-muted-foreground mt-1">
+                  La table du journal n’existe pas encore dans la base. Appliquez la migration
+                  <code className="mx-1 rounded bg-muted px-1.5 py-0.5 text-xs">drizzle/0001_journal_audit.sql</code>
+                  (voir <code className="rounded bg-muted px-1.5 py-0.5 text-xs">docs/migrations.md</code>).
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+          <ExemplesCard />
+        </>
+      ) : rows.length === 0 ? (
+        <ExemplesCard />
       ) : (
         <Card>
           <CardHeader>
             <CardTitle>Dernières opérations</CardTitle>
-            <CardDescription>
-              {rows.length ? `${rows.length} opération(s) les plus récentes · heure de Kinshasa` : 'Aucune opération enregistrée pour le moment'}
-            </CardDescription>
+            <CardDescription>{rows.length} opération(s) les plus récentes · heure de Kinshasa</CardDescription>
           </CardHeader>
           <CardContent>
-            {rows.length === 0 ? (
-              <div className="flex flex-col items-center justify-center rounded-lg border border-dashed py-10 text-center">
-                <History className="h-10 w-10 text-muted-foreground/60 mb-3" />
-                <p className="text-sm font-medium">Le journal est vide</p>
-                <p className="text-xs text-muted-foreground">Chaque création, modification ou suppression y apparaîtra.</p>
-              </div>
-            ) : (
-              <div className="overflow-x-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Date</TableHead>
-                      <TableHead>Profil</TableHead>
-                      <TableHead>Opération</TableHead>
-                      <TableHead>Élément</TableHead>
-                      <TableHead>Détail</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {rows.map((r) => {
-                      const a = ACTIONS[r.action]
-                      const change = statutChange(r)
-                      return (
-                        <TableRow key={r.id}>
-                          <TableCell className="whitespace-nowrap text-sm">{formatDateTimeKinshasa(r.createdAt)}</TableCell>
-                          <TableCell className="text-sm">{isProfileId(r.profil) ? PROFILES[r.profil].label : r.profil}</TableCell>
-                          <TableCell>
-                            <Badge variant="secondary" className={a.className}>{a.label}</Badge>
-                          </TableCell>
-                          <TableCell className="text-sm">
-                            <span className="text-muted-foreground">{ENTITES[r.entite]} · </span>
-                            <span className="font-medium">{r.libelle}</span>
-                          </TableCell>
-                          <TableCell className="text-sm text-muted-foreground">{change ?? '—'}</TableCell>
-                        </TableRow>
-                      )
-                    })}
-                  </TableBody>
-                </Table>
-              </div>
-            )}
+            <AuditTable rows={rows} />
           </CardContent>
         </Card>
       )}

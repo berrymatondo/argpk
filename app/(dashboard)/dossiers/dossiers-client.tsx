@@ -28,7 +28,7 @@ import {
 } from '@/lib/actions'
 import type { Dossier, DossierStatus } from '@/lib/types'
 
-export default function DossiersClient({ initialDossiers }: { initialDossiers: Dossier[] }) {
+export default function DossiersClient({ initialDossiers, ouvrir }: { initialDossiers: Dossier[]; ouvrir?: string }) {
   const { can } = useProfile()
   const [dossiers, setDossiers] = useState<Dossier[]>(initialDossiers)
   const [search, setSearch] = useState('')
@@ -36,8 +36,10 @@ export default function DossiersClient({ initialDossiers }: { initialDossiers: D
   const [communeFilter, setCommuneFilter] = useState<string>('all')
   const [createDialogOpen, setCreateDialogOpen] = useState(false)
   const [editDialogOpen, setEditDialogOpen] = useState(false)
-  const [detailDialogOpen, setDetailDialogOpen] = useState(false)
-  const [selectedDossier, setSelectedDossier] = useState<Dossier | null>(null)
+  // `?ouvrir=<id>` (lien de la fiche QR) ouvre directement le détail du dossier.
+  const aOuvrir = ouvrir ? initialDossiers.find((d) => d.id === ouvrir) ?? null : null
+  const [detailDialogOpen, setDetailDialogOpen] = useState(!!aOuvrir)
+  const [selectedDossier, setSelectedDossier] = useState<Dossier | null>(aOuvrir)
   useOpenOnParam(() => setCreateDialogOpen(true), can('dossiers.ecrire'))
 
   const filteredDossiers = dossiers.filter((dossier) => {
